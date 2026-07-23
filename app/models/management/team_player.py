@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.models.base import BaseModel
+from app.models.core import BaseModel
 
 
 class TeamPlayer(BaseModel):
