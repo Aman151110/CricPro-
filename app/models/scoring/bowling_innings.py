@@ -13,17 +13,26 @@ class BowlingInnings(BaseModel):
     __tablename__ = "bowling_innings"
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_bowling_innings_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     player_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_bowling_innings_player_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
-    )
-
+)
     balls_bowled = db.Column(
         db.Integer,
         nullable=False,

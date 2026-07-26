@@ -1,59 +1,303 @@
 from app.extensions import db
-from app.models.core import BaseModel
+from .base import BaseModel
 
 
 class CricketMatch(BaseModel):
+    """
+    Represents one cricket match.
+
+    The Python class is CricketMatch, but the existing database table
+    remains named 'matches'.
+    """
 
     __tablename__ = "matches"
 
-    tournament_id = db.Column(
+    user_id = db.Column(
         db.Integer,
-        db.ForeignKey("tournaments.id")
+        db.ForeignKey(
+            "users.id",
+            name="fk_matches_user_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    tournament_edition_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "tournament_editions.id",
+            name="fk_matches_tournament_edition_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    match_format_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "match_formats.id",
+            name="fk_matches_match_format_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
     )
 
     ground_id = db.Column(
         db.Integer,
-        db.ForeignKey("grounds.id")
+        db.ForeignKey(
+            "grounds.id",
+            name="fk_matches_ground_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
     )
 
-    team1_id = db.Column(
+    match_status_id = db.Column(
         db.Integer,
-        db.ForeignKey("teams.id"),
-        nullable=False
+        db.ForeignKey(
+            "match_statuses.id",
+            name="fk_matches_match_status_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
     )
 
-    team2_id = db.Column(
+    match_result_id = db.Column(
         db.Integer,
-        db.ForeignKey("teams.id"),
-        nullable=False
+        db.ForeignKey(
+            "match_results.id",
+            name="fk_matches_match_result_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
     )
 
-    match_type = db.Column(db.String(30))
-
-    match_number = db.Column(db.String(30))
-
-    scheduled_at = db.Column(db.DateTime)
-
-    toss_winner_id = db.Column(
+    toss_decision_id = db.Column(
         db.Integer,
-        db.ForeignKey("teams.id")
+        db.ForeignKey(
+            "toss_decisions.id",
+            name="fk_matches_toss_decision_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
     )
 
-    toss_decision = db.Column(db.String(20))
-
-    winner_id = db.Column(
+    team_one_id = db.Column(
         db.Integer,
-        db.ForeignKey("teams.id")
+        db.ForeignKey(
+            "teams.id",
+            name="fk_matches_team_one_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
     )
 
-    victory_margin = db.Column(db.String(100))
+    team_two_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_matches_team_two_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
+    )
 
-    status = db.Column(db.String(20))
+    toss_winner_team_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_matches_toss_winner_team_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
-    result = db.Column(db.Text)
+    winner_team_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_matches_winner_team_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
-    weather = db.Column(db.String(120))
+    title = db.Column(
+        db.String(200),
+        nullable=True,
+    )
 
-    temperature = db.Column(db.Float)
+    match_number = db.Column(
+        db.String(50),
+        nullable=True,
+        index=True,
+    )
 
-    humidity = db.Column(db.Integer)
+    scheduled_start_at = db.Column(
+        db.DateTime,
+        nullable=True,
+        index=True,
+    )
+
+    actual_start_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    completed_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    players_per_team = db.Column(
+        db.SmallInteger,
+        nullable=False,
+        default=11,
+    )
+
+    overs_per_innings_override = db.Column(
+        db.Integer,
+        nullable=True,
+    )
+
+    balls_per_over_override = db.Column(
+        db.SmallInteger,
+        nullable=True,
+    )
+
+    win_margin_runs = db.Column(
+        db.Integer,
+        nullable=True,
+    )
+
+    win_margin_wickets = db.Column(
+        db.SmallInteger,
+        nullable=True,
+    )
+
+    is_dls_applied = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    revised_target_runs = db.Column(
+        db.Integer,
+        nullable=True,
+    )
+
+    revised_overs = db.Column(
+        db.Numeric(6, 2),
+        nullable=True,
+    )
+
+    result_summary = db.Column(
+        db.String(255),
+        nullable=True,
+    )
+
+    notes = db.Column(
+        db.Text,
+        nullable=True,
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "tournament_edition_id",
+            "match_number",
+            name="uq_matches_edition_match_number",
+        ),
+        db.CheckConstraint(
+            "team_one_id != team_two_id",
+            name="ck_matches_different_teams",
+        ),
+        db.CheckConstraint(
+            """
+            toss_winner_team_id IS NULL
+            OR toss_winner_team_id = team_one_id
+            OR toss_winner_team_id = team_two_id
+            """,
+            name="ck_matches_toss_winner_is_participant",
+        ),
+        db.CheckConstraint(
+            """
+            winner_team_id IS NULL
+            OR winner_team_id = team_one_id
+            OR winner_team_id = team_two_id
+            """,
+            name="ck_matches_winner_is_participant",
+        ),
+        db.CheckConstraint(
+            "players_per_team >= 3",
+            name="ck_matches_minimum_players",
+        ),
+        db.CheckConstraint(
+            """
+            overs_per_innings_override IS NULL
+            OR overs_per_innings_override > 0
+            """,
+            name="ck_matches_overs_override_positive",
+        ),
+        db.CheckConstraint(
+            """
+            balls_per_over_override IS NULL
+            OR balls_per_over_override > 0
+            """,
+            name="ck_matches_balls_override_positive",
+        ),
+        db.CheckConstraint(
+            """
+            win_margin_runs IS NULL
+            OR win_margin_runs >= 0
+            """,
+            name="ck_matches_run_margin_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            win_margin_wickets IS NULL
+            OR win_margin_wickets >= 0
+            """,
+            name="ck_matches_wicket_margin_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            revised_target_runs IS NULL
+            OR revised_target_runs > 0
+            """,
+            name="ck_matches_revised_target_positive",
+        ),
+        db.CheckConstraint(
+            """
+            revised_overs IS NULL
+            OR revised_overs > 0
+            """,
+            name="ck_matches_revised_overs_positive",
+        ),
+        db.CheckConstraint(
+            """
+            scheduled_start_at IS NULL
+            OR actual_start_at IS NULL
+            OR completed_at IS NULL
+            OR completed_at >= actual_start_at
+            """,
+            name="ck_matches_valid_completion_time",
+        ),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<CricketMatch id={self.id} "
+            f"team_one_id={self.team_one_id} "
+            f"team_two_id={self.team_two_id}>"
+        )

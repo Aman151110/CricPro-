@@ -10,13 +10,23 @@ class FieldingInnings(BaseModel):
     __tablename__ = "fielding_innings"
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_fielding_innings_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     player_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_fielding_innings_player_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

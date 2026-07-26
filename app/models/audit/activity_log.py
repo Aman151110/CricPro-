@@ -23,10 +23,15 @@ class ActivityLog(BaseModel):
     __tablename__ = "activity_logs"
 
     actor_user_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "users.id",
+        name="fk_activity_logs_actor_user_id",
+        ondelete="SET NULL",
+    ),
+    nullable=True,
+    index=True,
+)
 
     action = db.Column(
         db.String(50),
@@ -60,10 +65,15 @@ class ActivityLog(BaseModel):
     )
 
     cricket_match_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "matches.id",
+        name="fk_activity_logs_cricket_match_id",
+        ondelete="SET NULL",
+    ),
+    nullable=True,
+    index=True,
+)
 
     description = db.Column(
         db.Text,

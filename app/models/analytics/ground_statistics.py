@@ -14,13 +14,23 @@ class GroundStatistics(BaseModel):
     __tablename__ = "ground_statistics"
 
     ground_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "grounds.id",
+        name="fk_ground_statistics_ground_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=False,
+    index=True,
+)
 
     match_format_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "match_formats.id",
+            name="fk_ground_statistics_match_format_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

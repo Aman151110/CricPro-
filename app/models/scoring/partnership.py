@@ -13,10 +13,15 @@ class Partnership(BaseModel):
     __tablename__ = "partnerships"
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_partnerships_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     partnership_number = db.Column(
         db.SmallInteger,
@@ -29,13 +34,23 @@ class Partnership(BaseModel):
     )
 
     batter_one_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_partnerships_batter_one_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=False,
+    index=True,
+)
 
     batter_two_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_partnerships_batter_two_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

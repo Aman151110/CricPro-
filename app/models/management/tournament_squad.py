@@ -13,13 +13,23 @@ class TournamentSquad(BaseModel):
     __tablename__ = "tournament_squads"
 
     tournament_edition_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "tournament_editions.id",
+        name="fk_tournament_squads_tournament_edition_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     team_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_tournament_squads_team_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

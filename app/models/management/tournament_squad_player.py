@@ -10,19 +10,34 @@ class TournamentSquadPlayer(BaseModel):
     __tablename__ = "tournament_squad_players"
 
     tournament_squad_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "tournament_squads.id",
+        name="fk_tournament_squad_players_tournament_squad_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     player_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_tournament_squad_players_player_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )
 
     player_role_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "player_roles.id",
+            name="fk_tournament_squad_players_player_role_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
@@ -63,10 +78,15 @@ class TournamentSquadPlayer(BaseModel):
     )
 
     replaced_player_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_tournament_squad_players_replaced_player_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     joined_at = db.Column(
         db.Date,

@@ -17,10 +17,15 @@ class TournamentStage(BaseModel):
     __tablename__ = "tournament_stages"
 
     tournament_edition_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "tournament_editions.id",
+        name="fk_tournament_stages_tournament_edition_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     name = db.Column(
         db.String(100),

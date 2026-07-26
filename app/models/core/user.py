@@ -1,37 +1,95 @@
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from app.extensions import db
-from app.models.core import BaseModel
+from .base import BaseModel
+
 
 class User(BaseModel):
+    """
+    Represents an authenticated CricPro user.
+    """
 
     __tablename__ = "users"
 
     username = db.Column(
-        db.String(80),
+        db.String(50),
+        nullable=False,
         unique=True,
-        nullable=False
+        index=True,
     )
 
     email = db.Column(
-        db.String(120),
-        unique=True,
-        nullable=False
-    )
-
-    password = db.Column(
         db.String(255),
-        nullable=False
+        nullable=False,
+        unique=True,
+        index=True,
     )
 
-    full_name = db.Column(
-        db.String(120)
+    password_hash = db.Column(
+        db.String(255),
+        nullable=False,
+    )
+
+    first_name = db.Column(
+        db.String(100),
+        nullable=False,
+    )
+
+    last_name = db.Column(
+        db.String(100),
+        nullable=True,
     )
 
     role = db.Column(
-        db.String(20),
-        default="ADMIN"
+        db.String(30),
+        nullable=False,
+        default="USER",
+        index=True,
     )
 
     is_active = db.Column(
         db.Boolean,
-        default=True
+        nullable=False,
+        default=True,
+        index=True,
     )
+
+    is_verified = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    last_login_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "role IN ('ADMIN', 'USER', 'SCORER')",
+            name="ck_users_valid_role",
+        ),
+    )
+
+    @property
+    def full_name(self) -> str:
+        if self.last_name:
+            return f"{self.first_name} {self.last_name}"
+
+        return self.first_name
+
+    def set_password(self, password: str) -> None:
+        if not password:
+            raise ValueError("Password cannot be empty.")
+
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        if not password or not self.password_hash:
+            return False
+
+        return check_password_hash(self.password_hash, password)
+
+    def __repr__(self) -> str:
+        return f"<User id={self.id} username='{self.username}'>"

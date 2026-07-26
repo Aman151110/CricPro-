@@ -12,13 +12,23 @@ class PlayerFieldingStatistics(BaseModel):
     __tablename__ = "player_fielding_statistics"
 
     player_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_player_fielding_statistics_player_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=False,
+    index=True,
+)
 
     match_format_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "match_formats.id",
+            name="fk_player_fielding_statistics_match_format_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

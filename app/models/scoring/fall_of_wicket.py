@@ -10,10 +10,15 @@ class FallOfWicket(BaseModel):
     __tablename__ = "fall_of_wickets"
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_fall_of_wickets_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     wicket_number = db.Column(
         db.SmallInteger,
@@ -21,13 +26,23 @@ class FallOfWicket(BaseModel):
     )
 
     dismissed_player_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_fall_of_wickets_dismissed_player_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=False,
+    index=True,
+)
 
     dismissal_type_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "dismissal_types.id",
+            name="fk_fall_of_wickets_dismissal_type_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )

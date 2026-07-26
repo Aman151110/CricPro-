@@ -12,13 +12,23 @@ class BattingInnings(BaseModel):
     __tablename__ = "batting_innings"
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_batting_innings_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     player_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_batting_innings_player_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )
@@ -64,22 +74,38 @@ class BattingInnings(BaseModel):
     )
 
     dismissal_type_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "dismissal_types.id",
+        name="fk_batting_innings_dismissal_type_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     dismissed_by_bowler_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_batting_innings_dismissed_by_bowler_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
+
 
     fielder_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_batting_innings_fielder_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     dismissal_text = db.Column(
         db.String(255),

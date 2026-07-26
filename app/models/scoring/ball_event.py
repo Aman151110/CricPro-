@@ -18,10 +18,15 @@ class BallEvent(BaseModel):
     # ------------------------------------------------------------------
 
     innings_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "innings.id",
+        name="fk_ball_events_innings_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     sequence_number = db.Column(
         db.Integer,
@@ -49,19 +54,34 @@ class BallEvent(BaseModel):
     # ------------------------------------------------------------------
 
     striker_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_ball_events_striker_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=False,
+    index=True,
+)
 
     non_striker_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_ball_events_non_striker_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )
 
     bowler_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_ball_events_bowler_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )
@@ -114,10 +134,15 @@ class BallEvent(BaseModel):
 
     # Optional primary classification of the extra.
     extra_type_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "extra_types.id",
+        name="fk_ball_events_extra_type_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     # ------------------------------------------------------------------
     # Delivery state
@@ -183,31 +208,56 @@ class BallEvent(BaseModel):
     )
 
     dismissed_player_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_ball_events_dismissed_player_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     dismissal_type_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "dismissal_types.id",
+            name="fk_ball_events_dismissal_type_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
 
     credited_bowler_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_ball_events_credited_bowler_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
 
     primary_fielder_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_ball_events_primary_fielder_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
 
     secondary_fielder_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_ball_events_secondary_fielder_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
@@ -275,13 +325,23 @@ class BallEvent(BaseModel):
     )
 
     recorded_by_user_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "users.id",
+        name="fk_ball_events_recorded_by_user_id",
+        ondelete="SET NULL",
+    ),
+    nullable=True,
+    index=True,
+)
 
     corrected_by_user_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "users.id",
+            name="fk_ball_events_corrected_by_user_id",
+            ondelete="SET NULL",
+        ),
         nullable=True,
         index=True,
     )
@@ -406,6 +466,30 @@ class BallEvent(BaseModel):
         db.CheckConstraint(
             "bowler_wickets_after IS NULL OR bowler_wickets_after >= 0",
             name="ck_ball_event_bowler_wickets_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            dismissed_player_id IS NULL
+            OR dismissed_player_id = striker_id
+            OR dismissed_player_id = non_striker_id
+            """,
+            name="ck_ball_event_dismissed_player_is_batter",
+        ),
+
+        db.CheckConstraint(
+            """
+            is_wicket = 0
+            OR dismissed_player_id IS NOT NULL
+            """,
+            name="ck_ball_event_wicket_has_dismissed_player",
+        ),
+
+        db.CheckConstraint(
+            """
+            is_wicket = 0
+            OR dismissal_type_id IS NOT NULL
+            """,
+            name="ck_ball_event_wicket_has_dismissal_type",
         ),
     )
 

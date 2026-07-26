@@ -13,22 +13,37 @@ class Innings(BaseModel):
     __tablename__ = "innings"
 
     cricket_match_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+    "matches.id",
+    name="fk_innings_cricket_match_id",
+    ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
 
     batting_team_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_innings_batting_team_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
     )
 
     bowling_team_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_innings_bowling_team_id",
+            ondelete="RESTRICT",
+        ),
         nullable=False,
         index=True,
-    )
+)
 
     innings_number = db.Column(
         db.SmallInteger,
@@ -157,6 +172,10 @@ class Innings(BaseModel):
             "cricket_match_id",
             "innings_number",
             name="uq_innings_match_number",
+        ),
+        db.CheckConstraint(
+            "batting_team_id != bowling_team_id",
+            name="ck_innings_different_teams",
         ),
         db.CheckConstraint(
             "innings_number > 0",

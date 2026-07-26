@@ -17,10 +17,16 @@ class TournamentAward(BaseModel):
     __tablename__ = "tournament_awards"
 
     tournament_edition_id = db.Column(
-        db.Integer,
-        nullable=False,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "tournament_editions.id",
+        name="fk_tournament_awards_tournament_edition_id",
+        ondelete="CASCADE",
+    ),
+    nullable=False,
+    index=True,
+)
+
 
     award_code = db.Column(
         db.String(50),
@@ -33,13 +39,23 @@ class TournamentAward(BaseModel):
     )
 
     player_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
+    db.Integer,
+    db.ForeignKey(
+        "players.id",
+        name="fk_tournament_awards_player_id",
+        ondelete="RESTRICT",
+    ),
+    nullable=True,
+    index=True,
+)
 
     team_id = db.Column(
         db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_tournament_awards_team_id",
+            ondelete="RESTRICT",
+        ),
         nullable=True,
         index=True,
     )
