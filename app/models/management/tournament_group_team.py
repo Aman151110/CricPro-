@@ -1,0 +1,67 @@
+from app.extensions import db
+from app.models.core import BaseModel
+
+
+class TournamentGroupTeam(BaseModel):
+    """
+    Assigns a registered tournament team to a tournament group.
+    """
+
+    __tablename__ = "tournament_group_teams"
+
+    tournament_group_id = db.Column(
+        db.Integer,
+        nullable=False,
+        index=True,
+    )
+
+    team_id = db.Column(
+        db.Integer,
+        nullable=False,
+        index=True,
+    )
+
+    seed_number = db.Column(
+        db.SmallInteger,
+        nullable=True,
+    )
+
+    display_order = db.Column(
+        db.SmallInteger,
+        nullable=False,
+        default=0,
+    )
+
+    is_active = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "tournament_group_id",
+            "team_id",
+            name="uq_tournament_group_team",
+        ),
+        db.UniqueConstraint(
+            "tournament_group_id",
+            "seed_number",
+            name="uq_tournament_group_seed",
+        ),
+        db.CheckConstraint(
+            "seed_number IS NULL OR seed_number > 0",
+            name="ck_tournament_group_seed_positive",
+        ),
+        db.CheckConstraint(
+            "display_order >= 0",
+            name="ck_tournament_group_team_order_non_negative",
+        ),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<TournamentGroupTeam "
+            f"group_id={self.tournament_group_id} "
+            f"team_id={self.team_id}>"
+        )
