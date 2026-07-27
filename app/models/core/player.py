@@ -148,20 +148,27 @@ class Player(BaseModel):
         index=True,
     )
 
+    # ---------------------------------------------------------------
+    # Core ORM relationships
+    # ---------------------------------------------------------------
+
     user = db.relationship(
         "User",
+        foreign_keys=[user_id],
         back_populates="players",
         lazy="selectin",
     )
 
     batting_style = db.relationship(
         "BattingStyle",
+        foreign_keys=[batting_style_id],
         back_populates="players",
         lazy="selectin",
     )
 
     bowling_style = db.relationship(
         "BowlingStyle",
+        foreign_keys=[bowling_style_id],
         back_populates="players",
         lazy="selectin",
     )
@@ -175,34 +182,80 @@ class Player(BaseModel):
 
     player_status = db.relationship(
         "PlayerStatus",
+        foreign_keys=[player_status_id],
         back_populates="players",
         lazy="selectin",
     )
 
     player_type = db.relationship(
         "PlayerType",
+        foreign_keys=[player_type_id],
         back_populates="players",
         lazy="selectin",
     )
+
+    # ---------------------------------------------------------------
+    # Team membership relationships
+    # ---------------------------------------------------------------
 
     team_memberships = db.relationship(
         "TeamPlayer",
         foreign_keys="TeamPlayer.player_id",
         back_populates="player",
         lazy="selectin",
-)
+    )
 
-    tournament_registrations = db.relationship(
-        "TournamentTeam",
-        foreign_keys="TournamentTeam.team_id",
-        back_populates="team",
+    # ---------------------------------------------------------------
+    # Tournament squad relationships
+    # ---------------------------------------------------------------
+
+    tournament_squad_memberships = db.relationship(
+        "TournamentSquadPlayer",
+        foreign_keys="TournamentSquadPlayer.player_id",
+        back_populates="player",
         lazy="selectin",
     )
 
-    tournament_group_assignments = db.relationship(
-        "TournamentGroupTeam",
-        foreign_keys="TournamentGroupTeam.team_id",
-        back_populates="team",
+    tournament_replacement_entries = db.relationship(
+        "TournamentSquadPlayer",
+        foreign_keys="TournamentSquadPlayer.replaced_player_id",
+        back_populates="replaced_player",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Award relationships
+    # ---------------------------------------------------------------
+
+    match_awards = db.relationship(
+        "MatchAward",
+        foreign_keys="MatchAward.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    tournament_awards = db.relationship(
+        "TournamentAward",
+        foreign_keys="TournamentAward.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Playing XI relationships
+    # ---------------------------------------------------------------
+
+    playing_xi_selections = db.relationship(
+        "PlayingXI",
+        foreign_keys="PlayingXI.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    playing_xi_replacement_entries = db.relationship(
+        "PlayingXI",
+        foreign_keys="PlayingXI.replaced_player_id",
+        back_populates="replaced_player",
         lazy="selectin",
     )
 

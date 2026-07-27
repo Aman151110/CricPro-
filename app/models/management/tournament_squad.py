@@ -6,22 +6,22 @@ class TournamentSquad(BaseModel):
     """
     Represents one team's registered squad for a TournamentEdition.
 
-    A tournament squad is different from the PlayingXI selected for
-    an individual match.
+    TournamentSquad is edition-specific, while TeamPlayer represents
+    the team's general roster.
     """
 
     __tablename__ = "tournament_squads"
 
     tournament_edition_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_editions.id",
-        name="fk_tournament_squads_tournament_edition_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "tournament_editions.id",
+            name="fk_tournament_squads_tournament_edition_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     team_id = db.Column(
         db.Integer,
@@ -77,6 +77,33 @@ class TournamentSquad(BaseModel):
         default=True,
     )
 
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_edition = db.relationship(
+        "TournamentEdition",
+        foreign_keys=[tournament_edition_id],
+        back_populates="tournament_squads",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="tournament_squads",
+        lazy="selectin",
+    )
+
+    squad_players = db.relationship(
+        "TournamentSquadPlayer",
+        foreign_keys="TournamentSquadPlayer.tournament_squad_id",
+        back_populates="tournament_squad",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_edition_id",
@@ -93,6 +120,14 @@ class TournamentSquad(BaseModel):
             OR maximum_players >= minimum_players
             """,
             name="ck_tournament_squad_valid_maximum",
+        ),
+        db.CheckConstraint(
+            """
+            announced_at IS NULL
+            OR finalized_at IS NULL
+            OR finalized_at >= announced_at
+            """,
+            name="ck_tournament_squad_valid_finalized_time",
         ),
     )
 

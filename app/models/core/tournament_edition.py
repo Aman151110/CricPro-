@@ -190,6 +190,24 @@ class TournamentEdition(BaseModel):
         lazy="selectin",
     )
 
+    tournament_squads = db.relationship(
+        "TournamentSquad",
+        foreign_keys="TournamentSquad.tournament_edition_id",
+        back_populates="tournament_edition",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+    awards = db.relationship(
+        "TournamentAward",
+        foreign_keys="TournamentAward.tournament_edition_id",
+        back_populates="tournament_edition",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_id",

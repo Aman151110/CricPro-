@@ -10,15 +10,15 @@ class TournamentSquadPlayer(BaseModel):
     __tablename__ = "tournament_squad_players"
 
     tournament_squad_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_squads.id",
-        name="fk_tournament_squad_players_tournament_squad_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "tournament_squads.id",
+            name="fk_tournament_squad_players_tournament_squad_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     player_id = db.Column(
         db.Integer,
@@ -78,15 +78,15 @@ class TournamentSquadPlayer(BaseModel):
     )
 
     replaced_player_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "players.id",
-        name="fk_tournament_squad_players_replaced_player_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=True,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_tournament_squad_players_replaced_player_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     joined_at = db.Column(
         db.Date,
@@ -102,6 +102,38 @@ class TournamentSquadPlayer(BaseModel):
         db.Boolean,
         nullable=False,
         default=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_squad = db.relationship(
+        "TournamentSquad",
+        foreign_keys=[tournament_squad_id],
+        back_populates="squad_players",
+        lazy="selectin",
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="tournament_squad_memberships",
+        lazy="selectin",
+    )
+
+    player_role = db.relationship(
+        "PlayerRole",
+        foreign_keys=[player_role_id],
+        back_populates="tournament_squad_memberships",
+        lazy="selectin",
+    )
+
+    replaced_player = db.relationship(
+        "Player",
+        foreign_keys=[replaced_player_id],
+        back_populates="tournament_replacement_entries",
+        lazy="selectin",
     )
 
     __table_args__ = (

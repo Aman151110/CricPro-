@@ -17,16 +17,15 @@ class TournamentAward(BaseModel):
     __tablename__ = "tournament_awards"
 
     tournament_edition_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_editions.id",
-        name="fk_tournament_awards_tournament_edition_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
-
+        db.Integer,
+        db.ForeignKey(
+            "tournament_editions.id",
+            name="fk_tournament_awards_tournament_edition_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     award_code = db.Column(
         db.String(50),
@@ -39,15 +38,15 @@ class TournamentAward(BaseModel):
     )
 
     player_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "players.id",
-        name="fk_tournament_awards_player_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=True,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_tournament_awards_player_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     team_id = db.Column(
         db.Integer,
@@ -84,6 +83,31 @@ class TournamentAward(BaseModel):
     awarded_at = db.Column(
         db.DateTime,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_edition = db.relationship(
+        "TournamentEdition",
+        foreign_keys=[tournament_edition_id],
+        back_populates="awards",
+        lazy="selectin",
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="tournament_awards",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="tournament_awards",
+        lazy="selectin",
     )
 
     __table_args__ = (

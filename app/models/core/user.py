@@ -103,6 +103,14 @@ class User(BaseModel):
         lazy="selectin",
     )
 
+    match_official_assignments = db.relationship(
+        "MatchOfficial",
+        foreign_keys="MatchOfficial.user_id",
+        back_populates="user",
+        lazy="selectin",
+        passive_deletes=True,
+)
+
     __table_args__ = (
         db.CheckConstraint(
             "role IN ('ADMIN', 'USER', 'SCORER')",

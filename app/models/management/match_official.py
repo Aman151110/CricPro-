@@ -6,8 +6,7 @@ class MatchOfficial(BaseModel):
     """
     Represents an official assigned to a cricket match.
 
-    The official may be an existing CricPro user or an external person.
-    Therefore, user_id is optional.
+    The official may be a CricPro user or an external person.
     """
 
     __tablename__ = "match_officials"
@@ -86,6 +85,24 @@ class MatchOfficial(BaseModel):
     notes = db.Column(
         db.Text,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    cricket_match = db.relationship(
+        "CricketMatch",
+        foreign_keys=[cricket_match_id],
+        back_populates="officials",
+        lazy="selectin",
+    )
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="match_official_assignments",
+        lazy="selectin",
     )
 
     __table_args__ = (

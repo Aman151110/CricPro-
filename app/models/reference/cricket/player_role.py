@@ -18,3 +18,17 @@ class PlayerRole(ReferenceBase):
         back_populates="player_role",
         lazy="selectin",
     )
+
+    tournament_squad_memberships = db.relationship(
+        "TournamentSquadPlayer",
+        foreign_keys="TournamentSquadPlayer.player_role_id",
+        back_populates="player_role",
+        lazy="selectin",
+    )
+
+    playing_xi_entries = db.relationship(
+        "PlayingXI",
+        foreign_keys="PlayingXI.player_role_id",
+        back_populates="player_role",
+        lazy="selectin",
+    )

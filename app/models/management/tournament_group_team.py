@@ -4,7 +4,7 @@ from app.models.core import BaseModel
 
 class TournamentGroupTeam(BaseModel):
     """
-    Assigns a registered tournament team to a tournament group.
+    Assigns a registered team to a group within a tournament stage.
     """
 
     __tablename__ = "tournament_group_teams"

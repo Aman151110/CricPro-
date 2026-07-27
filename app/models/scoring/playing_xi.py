@@ -4,11 +4,10 @@ from app.models.core import BaseModel
 
 class PlayingXI(BaseModel):
     """
-    Represents a player's selection for a team in a specific match.
+    Represents a player's match-specific selection.
 
-    The name remains PlayingXI because it is a familiar cricket term,
-    but CricPro supports custom team sizes with a minimum of three
-    players. It is not restricted to exactly eleven players.
+    CricPro supports custom team sizes, so this model is not restricted
+    to exactly eleven players.
     """
 
     __tablename__ = "playing_xi"
@@ -127,6 +126,45 @@ class PlayingXI(BaseModel):
     notes = db.Column(
         db.Text,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    cricket_match = db.relationship(
+        "CricketMatch",
+        foreign_keys=[cricket_match_id],
+        back_populates="playing_xi_entries",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="playing_xi_entries",
+        lazy="selectin",
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="playing_xi_selections",
+        lazy="selectin",
+    )
+
+    player_role = db.relationship(
+        "PlayerRole",
+        foreign_keys=[player_role_id],
+        back_populates="playing_xi_entries",
+        lazy="selectin",
+    )
+
+    replaced_player = db.relationship(
+        "Player",
+        foreign_keys=[replaced_player_id],
+        back_populates="playing_xi_replacement_entries",
+        lazy="selectin",
     )
 
     __table_args__ = (

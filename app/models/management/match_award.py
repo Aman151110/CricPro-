@@ -16,17 +16,15 @@ class MatchAward(BaseModel):
     __tablename__ = "match_awards"
 
     cricket_match_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "matches.id",
-        name="fk_match_awards_cricket_match_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
-
-
+        db.Integer,
+        db.ForeignKey(
+            "matches.id",
+            name="fk_match_awards_cricket_match_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     award_code = db.Column(
         db.String(50),
@@ -39,26 +37,26 @@ class MatchAward(BaseModel):
     )
 
     player_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "players.id",
-        name="fk_match_awards_player_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=True,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_match_awards_player_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     team_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "teams.id",
-        name="fk_match_awards_team_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=True,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "teams.id",
+            name="fk_match_awards_team_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
 
     rank = db.Column(
         db.SmallInteger,
@@ -80,6 +78,31 @@ class MatchAward(BaseModel):
     awarded_at = db.Column(
         db.DateTime,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    cricket_match = db.relationship(
+        "CricketMatch",
+        foreign_keys=[cricket_match_id],
+        back_populates="awards",
+        lazy="selectin",
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="match_awards",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="match_awards",
+        lazy="selectin",
     )
 
     __table_args__ = (

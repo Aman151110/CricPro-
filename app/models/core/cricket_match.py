@@ -293,6 +293,33 @@ class CricketMatch(BaseModel):
         lazy="selectin",
     )
 
+    officials = db.relationship(
+        "MatchOfficial",
+        foreign_keys="MatchOfficial.cricket_match_id",
+        back_populates="cricket_match",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+    awards = db.relationship(
+        "MatchAward",
+        foreign_keys="MatchAward.cricket_match_id",
+        back_populates="cricket_match",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+    playing_xi_entries = db.relationship(
+        "PlayingXI",
+        foreign_keys="PlayingXI.cricket_match_id",
+        back_populates="cricket_match",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_edition_id",

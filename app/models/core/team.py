@@ -79,7 +79,7 @@ class Team(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # ORM relationships
+    # Core ORM relationships
     # ---------------------------------------------------------------
 
     user = db.relationship(
@@ -88,6 +88,10 @@ class Team(BaseModel):
         back_populates="teams",
         lazy="selectin",
     )
+
+    # ---------------------------------------------------------------
+    # Match-participant relationships
+    # ---------------------------------------------------------------
 
     matches_as_team_one = db.relationship(
         "CricketMatch",
@@ -117,6 +121,10 @@ class Team(BaseModel):
         lazy="selectin",
     )
 
+    # ---------------------------------------------------------------
+    # General roster relationships
+    # ---------------------------------------------------------------
+
     team_memberships = db.relationship(
         "TeamPlayer",
         foreign_keys="TeamPlayer.team_id",
@@ -125,6 +133,10 @@ class Team(BaseModel):
         passive_deletes=True,
         lazy="selectin",
     )
+
+    # ---------------------------------------------------------------
+    # Tournament-registration relationships
+    # ---------------------------------------------------------------
 
     tournament_registrations = db.relationship(
         "TournamentTeam",
@@ -136,6 +148,42 @@ class Team(BaseModel):
     tournament_group_assignments = db.relationship(
         "TournamentGroupTeam",
         foreign_keys="TournamentGroupTeam.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
+    tournament_squads = db.relationship(
+        "TournamentSquad",
+        foreign_keys="TournamentSquad.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Award relationships
+    # ---------------------------------------------------------------
+
+    match_awards = db.relationship(
+        "MatchAward",
+        foreign_keys="MatchAward.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
+    tournament_awards = db.relationship(
+        "TournamentAward",
+        foreign_keys="TournamentAward.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Playing XI relationships
+    # ---------------------------------------------------------------
+
+    playing_xi_entries = db.relationship(
+        "PlayingXI",
+        foreign_keys="PlayingXI.team_id",
         back_populates="team",
         lazy="selectin",
     )
