@@ -188,6 +188,20 @@ class Team(BaseModel):
         lazy="selectin",
     )
 
+    innings_as_batting_team = db.relationship(
+    "Innings",
+    foreign_keys="Innings.batting_team_id",
+    back_populates="batting_team",
+    lazy="selectin",
+    )
+
+    innings_as_bowling_team = db.relationship(
+        "Innings",
+        foreign_keys="Innings.bowling_team_id",
+        back_populates="bowling_team",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "user_id",

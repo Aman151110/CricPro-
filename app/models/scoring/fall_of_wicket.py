@@ -77,6 +77,13 @@ class FallOfWicket(BaseModel):
         nullable=True,
     )
 
+    innings = db.relationship(
+        "Innings",
+        foreign_keys=[innings_id],
+        back_populates="fall_of_wickets",
+        lazy="selectin",
+)
+
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",

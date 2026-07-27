@@ -85,6 +85,13 @@ class FieldingInnings(BaseModel):
         default=False,
     )
 
+    innings = db.relationship(
+        "Innings",
+        foreign_keys=[innings_id],
+        back_populates="fielding_scorecards",
+        lazy="selectin",
+)
+
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",

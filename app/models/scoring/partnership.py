@@ -113,6 +113,13 @@ class Partnership(BaseModel):
         default=True,
     )
 
+    innings = db.relationship(
+        "Innings",
+        foreign_keys=[innings_id],
+        back_populates="partnerships",
+        lazy="selectin",
+)
+
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",

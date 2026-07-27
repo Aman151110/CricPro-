@@ -320,6 +320,15 @@ class CricketMatch(BaseModel):
         lazy="selectin",
     )
 
+    innings = db.relationship(
+        "Innings",
+        foreign_keys="Innings.cricket_match_id",
+        back_populates="cricket_match",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+)
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_edition_id",

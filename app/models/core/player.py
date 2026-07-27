@@ -259,6 +259,13 @@ class Player(BaseModel):
         lazy="selectin",
     )
 
+    bowled_overs = db.relationship(
+        "Over",
+        foreign_keys="Over.bowler_id",
+        back_populates="bowler",
+        lazy="selectin",
+)
+
     __table_args__ = (
         db.Index(
             "ix_players_user_name",

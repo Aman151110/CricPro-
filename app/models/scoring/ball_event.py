@@ -363,6 +363,31 @@ class BallEvent(BaseModel):
         nullable=True,
     )
 
+    innings = db.relationship(
+    "Innings",
+    foreign_keys=[innings_id],
+    back_populates="ball_events",
+    lazy="selectin",
+)
+
+    over_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "overs.id",
+            name="fk_ball_events_over_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+)
+    over = db.relationship(
+        "Over",
+        foreign_keys=[over_id],
+        back_populates="ball_events",
+        lazy="selectin",
+    )
+
+
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",
