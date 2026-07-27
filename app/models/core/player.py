@@ -185,6 +185,27 @@ class Player(BaseModel):
         lazy="selectin",
     )
 
+    team_memberships = db.relationship(
+        "TeamPlayer",
+        foreign_keys="TeamPlayer.player_id",
+        back_populates="player",
+        lazy="selectin",
+)
+
+    tournament_registrations = db.relationship(
+        "TournamentTeam",
+        foreign_keys="TournamentTeam.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
+    tournament_group_assignments = db.relationship(
+        "TournamentGroupTeam",
+        foreign_keys="TournamentGroupTeam.team_id",
+        back_populates="team",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.Index(
             "ix_players_user_name",

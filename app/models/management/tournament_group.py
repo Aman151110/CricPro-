@@ -4,7 +4,7 @@ from app.models.core import BaseModel
 
 class TournamentGroup(BaseModel):
     """
-    Represents a group inside a tournament stage.
+    Represents a group within a tournament stage.
 
     Examples:
         Group A
@@ -15,15 +15,15 @@ class TournamentGroup(BaseModel):
     __tablename__ = "tournament_groups"
 
     tournament_stage_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_stages.id",
-        name="fk_tournament_groups_tournament_stage_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "tournament_stages.id",
+            name="fk_tournament_groups_tournament_stage_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     name = db.Column(
         db.String(100),
@@ -55,6 +55,26 @@ class TournamentGroup(BaseModel):
         db.Boolean,
         nullable=False,
         default=False,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_stage = db.relationship(
+        "TournamentStage",
+        foreign_keys=[tournament_stage_id],
+        back_populates="groups",
+        lazy="selectin",
+    )
+
+    team_assignments = db.relationship(
+        "TournamentGroupTeam",
+        foreign_keys="TournamentGroupTeam.tournament_group_id",
+        back_populates="tournament_group",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
     )
 
     __table_args__ = (

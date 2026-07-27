@@ -6,9 +6,8 @@ class TeamPlayer(BaseModel):
     """
     Represents a player's general membership in a team.
 
-    This is the team's regular roster. TournamentSquadPlayer handles
-    registration for a specific TournamentEdition, while PlayingXI
-    handles selection for a specific match.
+    TournamentSquadPlayer handles edition-specific registration.
+    PlayingXI handles match-specific selection.
     """
 
     __tablename__ = "team_players"
@@ -89,6 +88,31 @@ class TeamPlayer(BaseModel):
     notes = db.Column(
         db.Text,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="team_memberships",
+        lazy="selectin",
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="team_memberships",
+        lazy="selectin",
+    )
+
+    player_role = db.relationship(
+        "PlayerRole",
+        foreign_keys=[player_role_id],
+        back_populates="team_memberships",
+        lazy="selectin",
     )
 
     __table_args__ = (

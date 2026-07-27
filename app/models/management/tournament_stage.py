@@ -17,15 +17,15 @@ class TournamentStage(BaseModel):
     __tablename__ = "tournament_stages"
 
     tournament_edition_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_editions.id",
-        name="fk_tournament_stages_tournament_edition_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "tournament_editions.id",
+            name="fk_tournament_stages_tournament_edition_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     name = db.Column(
         db.String(100),
@@ -83,6 +83,26 @@ class TournamentStage(BaseModel):
         db.SmallInteger,
         nullable=False,
         default=0,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_edition = db.relationship(
+        "TournamentEdition",
+        foreign_keys=[tournament_edition_id],
+        back_populates="stages",
+        lazy="selectin",
+    )
+
+    groups = db.relationship(
+        "TournamentGroup",
+        foreign_keys="TournamentGroup.tournament_stage_id",
+        back_populates="tournament_stage",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
     )
 
     __table_args__ = (

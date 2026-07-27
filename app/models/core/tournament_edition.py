@@ -172,6 +172,24 @@ class TournamentEdition(BaseModel):
         passive_deletes=True,
     )
 
+    registered_teams = db.relationship(
+        "TournamentTeam",
+        foreign_keys="TournamentTeam.tournament_edition_id",
+        back_populates="tournament_edition",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
+    stages = db.relationship(
+        "TournamentStage",
+        foreign_keys="TournamentStage.tournament_edition_id",
+        back_populates="tournament_edition",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_id",

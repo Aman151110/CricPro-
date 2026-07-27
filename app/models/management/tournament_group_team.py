@@ -10,15 +10,15 @@ class TournamentGroupTeam(BaseModel):
     __tablename__ = "tournament_group_teams"
 
     tournament_group_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "tournament_groups.id",
-        name="fk_tournament_group_teams_tournament_group_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "tournament_groups.id",
+            name="fk_tournament_group_teams_tournament_group_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     team_id = db.Column(
         db.Integer,
@@ -46,6 +46,24 @@ class TournamentGroupTeam(BaseModel):
         db.Boolean,
         nullable=False,
         default=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_group = db.relationship(
+        "TournamentGroup",
+        foreign_keys=[tournament_group_id],
+        back_populates="team_assignments",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="tournament_group_assignments",
+        lazy="selectin",
     )
 
     __table_args__ = (

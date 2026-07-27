@@ -4,11 +4,7 @@ from app.models.core import BaseModel
 
 class TournamentTeam(BaseModel):
     """
-    Registers a team in a specific TournamentEdition.
-
-    Example:
-        Team: Chennai Super Kings
-        TournamentEdition: IPL 2026
+    Registers a team in a particular TournamentEdition.
     """
 
     __tablename__ = "tournament_teams"
@@ -89,6 +85,24 @@ class TournamentTeam(BaseModel):
     notes = db.Column(
         db.Text,
         nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    tournament_edition = db.relationship(
+        "TournamentEdition",
+        foreign_keys=[tournament_edition_id],
+        back_populates="registered_teams",
+        lazy="selectin",
+    )
+
+    team = db.relationship(
+        "Team",
+        foreign_keys=[team_id],
+        back_populates="tournament_registrations",
+        lazy="selectin",
     )
 
     __table_args__ = (
