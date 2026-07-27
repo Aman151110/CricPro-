@@ -122,6 +122,25 @@ class MatchFormat(BaseModel):
         index=True,
     )
 
+    created_by_user = db.relationship(
+        "User",
+        foreign_keys=[created_by_user_id],
+        back_populates="created_match_formats",
+        lazy="selectin",
+    )
+
+    tournament_editions = db.relationship(
+        "TournamentEdition",
+        back_populates="match_format",
+        lazy="selectin",
+    )
+
+    matches = db.relationship(
+        "CricketMatch",
+        back_populates="match_format",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.CheckConstraint(
             "overs_per_innings IS NULL OR overs_per_innings > 0",

@@ -148,6 +148,43 @@ class Player(BaseModel):
         index=True,
     )
 
+    user = db.relationship(
+        "User",
+        back_populates="players",
+        lazy="selectin",
+    )
+
+    batting_style = db.relationship(
+        "BattingStyle",
+        back_populates="players",
+        lazy="selectin",
+    )
+
+    bowling_style = db.relationship(
+        "BowlingStyle",
+        back_populates="players",
+        lazy="selectin",
+    )
+
+    player_role = db.relationship(
+        "PlayerRole",
+        foreign_keys=[player_role_id],
+        back_populates="players",
+        lazy="selectin",
+    )
+
+    player_status = db.relationship(
+        "PlayerStatus",
+        back_populates="players",
+        lazy="selectin",
+    )
+
+    player_type = db.relationship(
+        "PlayerType",
+        back_populates="players",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.Index(
             "ix_players_user_name",

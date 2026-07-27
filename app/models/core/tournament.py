@@ -89,6 +89,32 @@ class Tournament(BaseModel):
         index=True,
     )
 
+    user = db.relationship(
+        "User",
+        back_populates="tournaments",
+        lazy="selectin",
+    )
+
+    competition_type = db.relationship(
+        "CompetitionType",
+        back_populates="tournaments",
+        lazy="selectin",
+    )
+
+    tournament_type = db.relationship(
+        "TournamentType",
+        back_populates="tournaments",
+        lazy="selectin",
+    )
+
+    editions = db.relationship(
+        "TournamentEdition",
+        back_populates="tournament",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "user_id",

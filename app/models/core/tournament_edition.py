@@ -147,6 +147,31 @@ class TournamentEdition(BaseModel):
         index=True,
     )
 
+    tournament = db.relationship(
+        "Tournament",
+        back_populates="editions",
+        lazy="selectin",
+    )
+
+    match_format = db.relationship(
+        "MatchFormat",
+        back_populates="tournament_editions",
+        lazy="selectin",
+    )
+
+    tournament_status = db.relationship(
+        "TournamentStatus",
+        back_populates="tournament_editions",
+        lazy="selectin",
+    )
+
+    matches = db.relationship(
+        "CricketMatch",
+        back_populates="tournament_edition",
+        lazy="selectin",
+        passive_deletes=True,
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_id",

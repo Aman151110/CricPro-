@@ -6,8 +6,8 @@ class CricketMatch(BaseModel):
     """
     Represents one cricket match.
 
-    The Python class is CricketMatch, but the existing database table
-    remains named 'matches'.
+    The Python class is CricketMatch, while the existing database
+    table remains named 'matches'.
     """
 
     __tablename__ = "matches"
@@ -212,6 +212,87 @@ class CricketMatch(BaseModel):
         nullable=True,
     )
 
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    tournament_edition = db.relationship(
+        "TournamentEdition",
+        foreign_keys=[tournament_edition_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    match_format = db.relationship(
+        "MatchFormat",
+        foreign_keys=[match_format_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    ground = db.relationship(
+        "Ground",
+        foreign_keys=[ground_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    match_status = db.relationship(
+        "MatchStatus",
+        foreign_keys=[match_status_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    match_result = db.relationship(
+        "MatchResult",
+        foreign_keys=[match_result_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    toss_decision = db.relationship(
+        "TossDecision",
+        foreign_keys=[toss_decision_id],
+        back_populates="matches",
+        lazy="selectin",
+    )
+
+    team_one = db.relationship(
+        "Team",
+        foreign_keys=[team_one_id],
+        back_populates="matches_as_team_one",
+        lazy="selectin",
+    )
+
+    team_two = db.relationship(
+        "Team",
+        foreign_keys=[team_two_id],
+        back_populates="matches_as_team_two",
+        lazy="selectin",
+    )
+
+    toss_winner_team = db.relationship(
+        "Team",
+        foreign_keys=[toss_winner_team_id],
+        back_populates="toss_won_matches",
+        lazy="selectin",
+    )
+
+    winner_team = db.relationship(
+        "Team",
+        foreign_keys=[winner_team_id],
+        back_populates="won_matches",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "tournament_edition_id",
@@ -286,8 +367,7 @@ class CricketMatch(BaseModel):
         ),
         db.CheckConstraint(
             """
-            scheduled_start_at IS NULL
-            OR actual_start_at IS NULL
+            actual_start_at IS NULL
             OR completed_at IS NULL
             OR completed_at >= actual_start_at
             """,

@@ -57,6 +57,12 @@ class CompetitionType(BaseModel):
         index=True,
     )
 
+    tournaments = db.relationship(
+        "Tournament",
+        back_populates="competition_type",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.CheckConstraint(
             "display_order >= 0",

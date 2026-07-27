@@ -78,6 +78,45 @@ class Team(BaseModel):
         index=True,
     )
 
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="teams",
+        lazy="selectin",
+    )
+
+    matches_as_team_one = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.team_one_id",
+        back_populates="team_one",
+        lazy="selectin",
+    )
+
+    matches_as_team_two = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.team_two_id",
+        back_populates="team_two",
+        lazy="selectin",
+    )
+
+    toss_won_matches = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.toss_winner_team_id",
+        back_populates="toss_winner_team",
+        lazy="selectin",
+    )
+
+    won_matches = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.winner_team_id",
+        back_populates="winner_team",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "user_id",

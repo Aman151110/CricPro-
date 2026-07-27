@@ -131,6 +131,39 @@ class Ground(BaseModel):
         index=True,
     )
 
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="grounds",
+        lazy="selectin",
+    )
+
+    ground_type = db.relationship(
+        "GroundType",
+        foreign_keys=[ground_type_id],
+        back_populates="grounds",
+        lazy="selectin",
+    )
+
+    pitch_type = db.relationship(
+        "PitchType",
+        foreign_keys=[pitch_type_id],
+        back_populates="grounds",
+        lazy="selectin",
+    )
+
+    matches = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.ground_id",
+        back_populates="ground",
+        lazy="selectin",
+        passive_deletes=True,
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "user_id",

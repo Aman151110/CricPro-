@@ -65,12 +65,53 @@ class User(BaseModel):
         nullable=True,
     )
 
+    players = db.relationship(
+        "Player",
+        back_populates="user",
+        lazy="selectin",
+    )
+
+    teams = db.relationship(
+        "Team",
+        back_populates="user",
+        lazy="selectin",
+    )
+
+    grounds = db.relationship(
+        "Ground",
+        back_populates="user",
+        lazy="selectin",
+    )
+
+    tournaments = db.relationship(
+        "Tournament",
+        back_populates="user",
+        lazy="selectin",
+    )
+
+    created_match_formats = db.relationship(
+        "MatchFormat",
+        foreign_keys="MatchFormat.created_by_user_id",
+        back_populates="created_by_user",
+        lazy="selectin",
+    )
+
+    matches = db.relationship(
+        "CricketMatch",
+        foreign_keys="CricketMatch.user_id",
+        back_populates="user",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.CheckConstraint(
             "role IN ('ADMIN', 'USER', 'SCORER')",
             name="ck_users_valid_role",
         ),
+
     )
+
+    
 
     @property
     def full_name(self) -> str:
