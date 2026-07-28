@@ -14,7 +14,6 @@ class DismissalType(ReferenceBase):
         Stumped
         Hit Wicket
         Retired Out
-        Obstructing the Field
     """
 
     __tablename__ = "dismissal_types"
@@ -29,6 +28,13 @@ class DismissalType(ReferenceBase):
     fall_of_wickets = db.relationship(
         "FallOfWicket",
         foreign_keys="FallOfWicket.dismissal_type_id",
+        back_populates="dismissal_type",
+        lazy="selectin",
+    )
+
+    ball_events = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.dismissal_type_id",
         back_populates="dismissal_type",
         lazy="selectin",
     )

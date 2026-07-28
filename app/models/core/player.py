@@ -195,7 +195,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # General team membership
+    # Team and tournament relationships
     # ---------------------------------------------------------------
 
     team_memberships = db.relationship(
@@ -204,10 +204,6 @@ class Player(BaseModel):
         back_populates="player",
         lazy="selectin",
     )
-
-    # ---------------------------------------------------------------
-    # Tournament squad relationships
-    # ---------------------------------------------------------------
 
     tournament_squad_memberships = db.relationship(
         "TournamentSquadPlayer",
@@ -260,7 +256,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Over relationships
+    # Overs
     # ---------------------------------------------------------------
 
     bowled_overs = db.relationship(
@@ -271,7 +267,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Batting scorecard relationships
+    # Batting scorecards
     # ---------------------------------------------------------------
 
     batting_scorecard_entries = db.relationship(
@@ -314,7 +310,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Partnership relationships
+    # Partnerships
     # ---------------------------------------------------------------
 
     partnerships_as_batter_one = db.relationship(
@@ -332,13 +328,52 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Fall-of-wicket relationships
+    # Fall of wickets
     # ---------------------------------------------------------------
 
     fall_of_wicket_entries = db.relationship(
         "FallOfWicket",
         foreign_keys="FallOfWicket.dismissed_player_id",
         back_populates="dismissed_player",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Ball-event relationships
+    # ---------------------------------------------------------------
+
+    ball_events_as_striker = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.striker_id",
+        back_populates="striker",
+        lazy="selectin",
+    )
+
+    ball_events_as_non_striker = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.non_striker_id",
+        back_populates="non_striker",
+        lazy="selectin",
+    )
+
+    ball_events_as_bowler = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.bowler_id",
+        back_populates="bowler",
+        lazy="selectin",
+    )
+
+    ball_events_as_dismissed_player = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.dismissed_player_id",
+        back_populates="dismissed_player",
+        lazy="selectin",
+    )
+
+    ball_events_as_fielder = db.relationship(
+        "BallEvent",
+        foreign_keys="BallEvent.fielder_id",
+        back_populates="fielder",
         lazy="selectin",
     )
 
