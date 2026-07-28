@@ -4,119 +4,64 @@ from app.models.core import BaseModel
 
 class ActivityLog(BaseModel):
     """
-    Stores an immutable audit trail of important application activity.
+    Stores an audit trail for important activity within CricPro.
 
-    Examples:
-        CREATE_PLAYER
-        UPDATE_TEAM
-        RECORD_BALL
-        CORRECT_BALL
-        VOID_BALL
-        CHANGE_MATCH_STATUS
-        LOGIN
-        LOGOUT
+    The entity relationship is polymorphic:
 
-    This model records who performed an action and what changed.
-    It does not replace domain models such as BallEvent.
+        entity_type = "PLAYER"
+        entity_id = 15
+
+    Because entity_id may reference different database tables, it must
+    not have a database ForeignKey.
     """
 
     __tablename__ = "activity_logs"
 
-    actor_user_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "users.id",
-        name="fk_activity_logs_actor_user_id",
-        ondelete="SET NULL",
-    ),
-    nullable=True,
-    index=True,
-)
+    # ---------------------------------------------------------------
+    # Actor
+    # ---------------------------------------------------------------
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "users.id",
+            name="fk_activity_logs_user_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    # ---------------------------------------------------------------
+    # Action information
+    # ---------------------------------------------------------------
 
     action = db.Column(
-        db.String(50),
+        db.String(60),
         nullable=False,
         index=True,
     )
-
-    category = db.Column(
-        db.String(30),
-        nullable=False,
-        default="GENERAL",
-        index=True,
-    )
-
-    source = db.Column(
-        db.String(30),
-        nullable=False,
-        default="WEB",
-    )
-
-    entity_type = db.Column(
-        db.String(100),
-        nullable=True,
-        index=True,
-    )
-
-    entity_id = db.Column(
-        db.Integer,
-        nullable=True,
-        index=True,
-    )
-
-    cricket_match_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "matches.id",
-        name="fk_activity_logs_cricket_match_id",
-        ondelete="SET NULL",
-    ),
-    nullable=True,
-    index=True,
-)
 
     description = db.Column(
         db.Text,
         nullable=True,
     )
 
-    previous_data = db.Column(
-        db.JSON,
-        nullable=True,
-    )
-
-    new_data = db.Column(
-        db.JSON,
-        nullable=True,
-    )
-
-    additional_data = db.Column(
-        db.JSON,
-        nullable=True,
-    )
-
-    request_id = db.Column(
-        db.String(100),
-        nullable=True,
+    severity = db.Column(
+        db.String(20),
+        nullable=False,
+        default="INFO",
         index=True,
     )
 
-    session_id = db.Column(
-        db.String(100),
-        nullable=True,
+    source = db.Column(
+        db.String(40),
+        nullable=False,
+        default="APPLICATION",
+        index=True,
     )
 
-    ip_address = db.Column(
-        db.String(45),
-        nullable=True,
-    )
-
-    user_agent = db.Column(
-        db.Text,
-        nullable=True,
-    )
-
-    is_successful = db.Column(
+    is_success = db.Column(
         db.Boolean,
         nullable=False,
         default=True,
@@ -128,6 +73,111 @@ class ActivityLog(BaseModel):
         nullable=True,
     )
 
+    # ---------------------------------------------------------------
+    # Polymorphic entity information
+    # ---------------------------------------------------------------
+
+    entity_type = db.Column(
+        db.String(80),
+        nullable=True,
+        index=True,
+    )
+
+    entity_id = db.Column(
+        db.Integer,
+        nullable=True,
+        index=True,
+    )
+
+    entity_label = db.Column(
+        db.String(200),
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # Change information
+    # ---------------------------------------------------------------
+
+    old_values = db.Column(
+        db.JSON,
+        nullable=True,
+    )
+
+    new_values = db.Column(
+        db.JSON,
+        nullable=True,
+    )
+
+    changed_fields = db.Column(
+        db.JSON,
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # Request information
+    # ---------------------------------------------------------------
+
+    request_id = db.Column(
+        db.String(100),
+        nullable=True,
+        index=True,
+    )
+
+    session_id = db.Column(
+        db.String(100),
+        nullable=True,
+        index=True,
+    )
+
+    route = db.Column(
+        db.String(255),
+        nullable=True,
+    )
+
+    http_method = db.Column(
+        db.String(10),
+        nullable=True,
+    )
+
+    status_code = db.Column(
+        db.SmallInteger,
+        nullable=True,
+    )
+
+    duration_ms = db.Column(
+        db.Integer,
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # Client information
+    # ---------------------------------------------------------------
+
+    ip_address = db.Column(
+        db.String(45),
+        nullable=True,
+    )
+
+    user_agent = db.Column(
+        db.String(500),
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
+    user = db.relationship(
+        "User",
+        foreign_keys=[user_id],
+        back_populates="activity_logs",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Constraints and indexes
+    # ---------------------------------------------------------------
+
     __table_args__ = (
         db.Index(
             "ix_activity_logs_entity",
@@ -135,43 +185,105 @@ class ActivityLog(BaseModel):
             "entity_id",
         ),
         db.Index(
-            "ix_activity_logs_actor_action",
-            "actor_user_id",
+            "ix_activity_logs_user_action",
+            "user_id",
             "action",
         ),
         db.Index(
-            "ix_activity_logs_match_action",
-            "cricket_match_id",
-            "action",
+            "ix_activity_logs_request_session",
+            "request_id",
+            "session_id",
         ),
         db.CheckConstraint(
-            "actor_user_id IS NULL OR actor_user_id > 0",
-            name="ck_activity_log_actor_positive",
+            """
+            entity_id IS NULL
+            OR entity_id > 0
+            """,
+            name="ck_activity_logs_entity_id_positive",
         ),
         db.CheckConstraint(
-            "entity_id IS NULL OR entity_id > 0",
-            name="ck_activity_log_entity_id_positive",
+            """
+            (
+                entity_type IS NULL
+                AND entity_id IS NULL
+            )
+            OR entity_type IS NOT NULL
+            """,
+            name="ck_activity_logs_entity_type_required",
         ),
         db.CheckConstraint(
-            "cricket_match_id IS NULL OR cricket_match_id > 0",
-            name="ck_activity_log_match_id_positive",
+            """
+            severity IN (
+                'DEBUG',
+                'INFO',
+                'WARNING',
+                'ERROR',
+                'CRITICAL'
+            )
+            """,
+            name="ck_activity_logs_valid_severity",
+        ),
+        db.CheckConstraint(
+            """
+            source IN (
+                'APPLICATION',
+                'API',
+                'AUTHENTICATION',
+                'SCORING',
+                'DATABASE',
+                'SYSTEM',
+                'IMPORT',
+                'EXPORT'
+            )
+            """,
+            name="ck_activity_logs_valid_source",
+        ),
+        db.CheckConstraint(
+            """
+            http_method IS NULL
+            OR http_method IN (
+                'GET',
+                'POST',
+                'PUT',
+                'PATCH',
+                'DELETE',
+                'OPTIONS',
+                'HEAD'
+            )
+            """,
+            name="ck_activity_logs_valid_http_method",
+        ),
+        db.CheckConstraint(
+            """
+            status_code IS NULL
+            OR (
+                status_code >= 100
+                AND status_code <= 599
+            )
+            """,
+            name="ck_activity_logs_valid_status_code",
+        ),
+        db.CheckConstraint(
+            """
+            duration_ms IS NULL
+            OR duration_ms >= 0
+            """,
+            name="ck_activity_logs_duration_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            is_success = 1
+            OR error_message IS NOT NULL
+            """,
+            name="ck_activity_logs_failure_has_error",
         ),
     )
 
-    @property
-    def entity_reference(self) -> str | None:
-        if not self.entity_type:
-            return None
-
-        if self.entity_id is None:
-            return self.entity_type
-
-        return f"{self.entity_type}:{self.entity_id}"
-
     def __repr__(self) -> str:
         return (
-            f"<ActivityLog "
-            f"actor_user_id={self.actor_user_id} "
+            f"<ActivityLog id={self.id} "
+            f"user_id={self.user_id} "
             f"action='{self.action}' "
-            f"entity='{self.entity_reference}'>"
+            f"entity='{self.entity_type}:{self.entity_id}' "
+            f"success={self.is_success}>"
         )

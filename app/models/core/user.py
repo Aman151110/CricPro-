@@ -111,6 +111,14 @@ class User(BaseModel):
         passive_deletes=True,
 )
 
+    activity_logs = db.relationship(
+        "ActivityLog",
+        foreign_keys="ActivityLog.user_id",
+        back_populates="user",
+        lazy="selectin",
+        passive_deletes=True,
+)
+
     __table_args__ = (
         db.CheckConstraint(
             "role IN ('ADMIN', 'USER', 'SCORER')",
