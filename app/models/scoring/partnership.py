@@ -4,45 +4,32 @@ from app.models.core import BaseModel
 
 class Partnership(BaseModel):
     """
-    Stores a batting partnership within an innings.
-
-    The partnership record will eventually be generated from BallEvent
-    and finalized whenever a wicket or innings-ending event occurs.
+    Stores a batting partnership between two players in an innings.
     """
 
     __tablename__ = "partnerships"
 
     innings_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "innings.id",
-        name="fk_partnerships_innings_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
-
-    partnership_number = db.Column(
-        db.SmallInteger,
+        db.Integer,
+        db.ForeignKey(
+            "innings.id",
+            name="fk_partnerships_innings_id",
+            ondelete="CASCADE",
+        ),
         nullable=False,
-    )
-
-    wicket_number = db.Column(
-        db.SmallInteger,
-        nullable=True,
+        index=True,
     )
 
     batter_one_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "players.id",
-        name="fk_partnerships_batter_one_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_partnerships_batter_one_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     batter_two_id = db.Column(
         db.Integer,
@@ -55,19 +42,18 @@ class Partnership(BaseModel):
         index=True,
     )
 
+    wicket_number = db.Column(
+        db.SmallInteger,
+        nullable=False,
+    )
+
     total_runs = db.Column(
         db.Integer,
         nullable=False,
         default=0,
     )
 
-    legal_balls = db.Column(
-        db.Integer,
-        nullable=False,
-        default=0,
-    )
-
-    extras = db.Column(
+    total_balls = db.Column(
         db.Integer,
         nullable=False,
         default=0,
@@ -79,89 +65,143 @@ class Partnership(BaseModel):
         default=0,
     )
 
+    batter_one_balls = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0,
+    )
+
     batter_two_runs = db.Column(
         db.Integer,
         nullable=False,
         default=0,
     )
 
-    fours = db.Column(
+    batter_two_balls = db.Column(
         db.Integer,
         nullable=False,
         default=0,
     )
 
-    sixes = db.Column(
+    extra_runs = db.Column(
         db.Integer,
         nullable=False,
         default=0,
-    )
-
-    start_ball_sequence = db.Column(
-        db.Integer,
-        nullable=True,
-    )
-
-    end_ball_sequence = db.Column(
-        db.Integer,
-        nullable=True,
     )
 
     is_unbroken = db.Column(
         db.Boolean,
         nullable=False,
-        default=True,
+        default=False,
     )
+
+    started_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    completed_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
 
     innings = db.relationship(
         "Innings",
         foreign_keys=[innings_id],
         back_populates="partnerships",
         lazy="selectin",
-)
+    )
+
+    batter_one = db.relationship(
+        "Player",
+        foreign_keys=[batter_one_id],
+        back_populates="partnerships_as_batter_one",
+        lazy="selectin",
+    )
+
+    batter_two = db.relationship(
+        "Player",
+        foreign_keys=[batter_two_id],
+        back_populates="partnerships_as_batter_two",
+        lazy="selectin",
+    )
 
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",
-            "partnership_number",
-            name="uq_partnership_innings_number",
-        ),
-        db.CheckConstraint(
-            "partnership_number > 0",
-            name="ck_partnership_number_positive",
-        ),
-        db.CheckConstraint(
-            "wicket_number IS NULL OR wicket_number > 0",
-            name="ck_partnership_wicket_positive",
+            "wicket_number",
+            name="uq_partnerships_innings_wicket_number",
         ),
         db.CheckConstraint(
             "batter_one_id != batter_two_id",
-            name="ck_partnership_different_batters",
+            name="ck_partnerships_different_batters",
+        ),
+        db.CheckConstraint(
+            "wicket_number > 0",
+            name="ck_partnerships_wicket_number_positive",
         ),
         db.CheckConstraint(
             "total_runs >= 0",
-            name="ck_partnership_runs_non_negative",
+            name="ck_partnerships_runs_non_negative",
         ),
         db.CheckConstraint(
-            "legal_balls >= 0",
-            name="ck_partnership_balls_non_negative",
+            "total_balls >= 0",
+            name="ck_partnerships_balls_non_negative",
         ),
         db.CheckConstraint(
-            "extras >= 0",
-            name="ck_partnership_extras_non_negative",
+            "batter_one_runs >= 0",
+            name="ck_partnerships_batter_one_runs_non_negative",
+        ),
+        db.CheckConstraint(
+            "batter_one_balls >= 0",
+            name="ck_partnerships_batter_one_balls_non_negative",
+        ),
+        db.CheckConstraint(
+            "batter_two_runs >= 0",
+            name="ck_partnerships_batter_two_runs_non_negative",
+        ),
+        db.CheckConstraint(
+            "batter_two_balls >= 0",
+            name="ck_partnerships_batter_two_balls_non_negative",
+        ),
+        db.CheckConstraint(
+            "extra_runs >= 0",
+            name="ck_partnerships_extras_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            total_runs
+            = batter_one_runs
+            + batter_two_runs
+            + extra_runs
+            """,
+            name="ck_partnerships_total_runs_consistent",
+        ),
+        db.CheckConstraint(
+            """
+            total_balls
+            = batter_one_balls
+            + batter_two_balls
+            """,
+            name="ck_partnerships_total_balls_consistent",
+        ),
+        db.CheckConstraint(
+            """
+            started_at IS NULL
+            OR completed_at IS NULL
+            OR completed_at >= started_at
+            """,
+            name="ck_partnerships_valid_times",
         ),
     )
-
-    @property
-    def run_rate_per_100_balls(self) -> float:
-        if self.legal_balls == 0:
-            return 0.0
-
-        return round((self.total_runs / self.legal_balls) * 100, 2)
 
     def __repr__(self) -> str:
         return (
             f"<Partnership innings_id={self.innings_id} "
-            f"number={self.partnership_number} "
+            f"wicket_number={self.wicket_number} "
             f"runs={self.total_runs}>"
         )

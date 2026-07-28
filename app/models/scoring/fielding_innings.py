@@ -4,21 +4,21 @@ from app.models.core import BaseModel
 
 class FieldingInnings(BaseModel):
     """
-    Stores one player's fielding performance in a match innings.
+    Stores one player's fielding figures for a particular innings.
     """
 
     __tablename__ = "fielding_innings"
 
     innings_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "innings.id",
-        name="fk_fielding_innings_innings_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "innings.id",
+            name="fk_fielding_innings_innings_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     player_id = db.Column(
         db.Integer,
@@ -32,112 +32,105 @@ class FieldingInnings(BaseModel):
     )
 
     catches = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
     stumpings = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
     direct_run_outs = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
     assisted_run_outs = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
-    catches_dropped = db.Column(
-        db.Integer,
+    missed_catches = db.Column(
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
-    stumpings_missed = db.Column(
-        db.Integer,
+    missed_stumpings = db.Column(
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
 
-    run_out_chances_missed = db.Column(
-        db.Integer,
+    fielding_points = db.Column(
+        db.Numeric(8, 2),
         nullable=False,
         default=0,
     )
 
-    is_substitute = db.Column(
-        db.Boolean,
-        nullable=False,
-        default=False,
-    )
-
-    is_finalized = db.Column(
-        db.Boolean,
-        nullable=False,
-        default=False,
-    )
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
 
     innings = db.relationship(
         "Innings",
         foreign_keys=[innings_id],
         back_populates="fielding_scorecards",
         lazy="selectin",
-)
+    )
+
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="fielding_scorecard_entries",
+        lazy="selectin",
+    )
 
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",
             "player_id",
-            name="uq_fielding_innings_player",
+            name="uq_fielding_innings_innings_player",
         ),
         db.CheckConstraint(
             "catches >= 0",
-            name="ck_fielding_catches_non_negative",
+            name="ck_fielding_innings_catches_non_negative",
         ),
         db.CheckConstraint(
             "stumpings >= 0",
-            name="ck_fielding_stumpings_non_negative",
+            name="ck_fielding_innings_stumpings_non_negative",
         ),
         db.CheckConstraint(
             "direct_run_outs >= 0",
-            name="ck_fielding_direct_run_outs_non_negative",
+            name="ck_fielding_innings_direct_run_outs_non_negative",
         ),
         db.CheckConstraint(
             "assisted_run_outs >= 0",
-            name="ck_fielding_assisted_run_outs_non_negative",
+            name="ck_fielding_innings_assisted_run_outs_non_negative",
         ),
         db.CheckConstraint(
-            "catches_dropped >= 0",
-            name="ck_fielding_dropped_catches_non_negative",
+            "missed_catches >= 0",
+            name="ck_fielding_innings_missed_catches_non_negative",
         ),
         db.CheckConstraint(
-            "stumpings_missed >= 0",
-            name="ck_fielding_missed_stumpings_non_negative",
+            "missed_stumpings >= 0",
+            name="ck_fielding_innings_missed_stumpings_non_negative",
         ),
         db.CheckConstraint(
-            "run_out_chances_missed >= 0",
-            name="ck_fielding_missed_run_outs_non_negative",
+            "fielding_points >= 0",
+            name="ck_fielding_innings_points_non_negative",
         ),
     )
 
-    @property
-    def total_run_outs(self) -> int:
-        return self.direct_run_outs + self.assisted_run_outs
-
-    @property
-    def total_dismissal_contributions(self) -> int:
-        return self.catches + self.stumpings + self.total_run_outs
-
     def __repr__(self) -> str:
         return (
-            f"<FieldingInnings player_id={self.player_id} "
-            f"dismissals={self.total_dismissal_contributions}>"
+            f"<FieldingInnings innings_id={self.innings_id} "
+            f"player_id={self.player_id} "
+            f"catches={self.catches} "
+            f"stumpings={self.stumpings}>"
         )

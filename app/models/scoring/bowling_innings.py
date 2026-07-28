@@ -4,24 +4,21 @@ from app.models.core import BaseModel
 
 class BowlingInnings(BaseModel):
     """
-    Stores one player's bowling performance in a match innings.
-
-    Bowler runs conceded should exclude byes and leg-byes according
-    to normal cricket scoring rules.
+    Stores one bowler's figures for a particular innings.
     """
 
     __tablename__ = "bowling_innings"
 
     innings_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "innings.id",
-        name="fk_bowling_innings_innings_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "innings.id",
+            name="fk_bowling_innings_innings_id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     player_id = db.Column(
         db.Integer,
@@ -32,15 +29,22 @@ class BowlingInnings(BaseModel):
         ),
         nullable=False,
         index=True,
-)
-    balls_bowled = db.Column(
+    )
+
+    legal_balls = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0,
+    )
+
+    total_deliveries = db.Column(
         db.Integer,
         nullable=False,
         default=0,
     )
 
     maidens = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
@@ -52,7 +56,7 @@ class BowlingInnings(BaseModel):
     )
 
     wickets = db.Column(
-        db.Integer,
+        db.SmallInteger,
         nullable=False,
         default=0,
     )
@@ -87,17 +91,31 @@ class BowlingInnings(BaseModel):
         default=0,
     )
 
+    economy_rate = db.Column(
+        db.Numeric(8, 2),
+        nullable=False,
+        default=0,
+    )
+
+    bowling_average = db.Column(
+        db.Numeric(8, 2),
+        nullable=True,
+    )
+
+    bowling_strike_rate = db.Column(
+        db.Numeric(8, 2),
+        nullable=True,
+    )
+
     is_current_bowler = db.Column(
         db.Boolean,
         nullable=False,
         default=False,
     )
 
-    is_finalized = db.Column(
-        db.Boolean,
-        nullable=False,
-        default=False,
-    )
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
 
     innings = db.relationship(
         "Innings",
@@ -106,75 +124,91 @@ class BowlingInnings(BaseModel):
         lazy="selectin",
     )
 
+    player = db.relationship(
+        "Player",
+        foreign_keys=[player_id],
+        back_populates="bowling_scorecard_entries",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",
             "player_id",
-            name="uq_bowling_innings_player",
+            name="uq_bowling_innings_innings_player",
         ),
         db.CheckConstraint(
-            "balls_bowled >= 0",
-            name="ck_bowling_balls_non_negative",
+            "legal_balls >= 0",
+            name="ck_bowling_innings_legal_balls_non_negative",
+        ),
+        db.CheckConstraint(
+            "total_deliveries >= 0",
+            name="ck_bowling_innings_deliveries_non_negative",
+        ),
+        db.CheckConstraint(
+            "legal_balls <= total_deliveries",
+            name="ck_bowling_innings_legal_not_above_total",
         ),
         db.CheckConstraint(
             "maidens >= 0",
-            name="ck_bowling_maidens_non_negative",
+            name="ck_bowling_innings_maidens_non_negative",
         ),
         db.CheckConstraint(
             "runs_conceded >= 0",
-            name="ck_bowling_runs_non_negative",
+            name="ck_bowling_innings_runs_non_negative",
         ),
         db.CheckConstraint(
             "wickets >= 0",
-            name="ck_bowling_wickets_non_negative",
+            name="ck_bowling_innings_wickets_non_negative",
         ),
         db.CheckConstraint(
             "dot_balls >= 0",
-            name="ck_bowling_dot_balls_non_negative",
+            name="ck_bowling_innings_dots_non_negative",
+        ),
+        db.CheckConstraint(
+            "dot_balls <= legal_balls",
+            name="ck_bowling_innings_dots_not_above_legal_balls",
         ),
         db.CheckConstraint(
             "wides >= 0",
-            name="ck_bowling_wides_non_negative",
+            name="ck_bowling_innings_wides_non_negative",
         ),
         db.CheckConstraint(
             "no_balls >= 0",
-            name="ck_bowling_no_balls_non_negative",
+            name="ck_bowling_innings_no_balls_non_negative",
+        ),
+        db.CheckConstraint(
+            "fours_conceded >= 0",
+            name="ck_bowling_innings_fours_non_negative",
+        ),
+        db.CheckConstraint(
+            "sixes_conceded >= 0",
+            name="ck_bowling_innings_sixes_non_negative",
+        ),
+        db.CheckConstraint(
+            "economy_rate >= 0",
+            name="ck_bowling_innings_economy_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            bowling_average IS NULL
+            OR bowling_average >= 0
+            """,
+            name="ck_bowling_innings_average_non_negative",
+        ),
+        db.CheckConstraint(
+            """
+            bowling_strike_rate IS NULL
+            OR bowling_strike_rate >= 0
+            """,
+            name="ck_bowling_innings_strike_rate_non_negative",
         ),
     )
 
-    @property
-    def economy_rate(self) -> float:
-        """
-        Temporary six-ball-over economy calculation.
-
-        Once ORM relationships are added, this calculation will use
-        Innings.balls_per_over so custom formats remain fully supported.
-        """
-
-        if self.balls_bowled == 0:
-            return 0.0
-
-        return round(
-            (self.runs_conceded * 6) / self.balls_bowled,
-            2,
-        )
-
-    @property
-    def bowling_average(self) -> float:
-        if self.wickets == 0:
-            return 0.0
-
-        return round(self.runs_conceded / self.wickets, 2)
-
-    @property
-    def bowling_strike_rate(self) -> float:
-        if self.wickets == 0:
-            return 0.0
-
-        return round(self.balls_bowled / self.wickets, 2)
-
     def __repr__(self) -> str:
         return (
-            f"<BowlingInnings player_id={self.player_id} "
-            f"wickets={self.wickets} runs={self.runs_conceded}>"
+            f"<BowlingInnings innings_id={self.innings_id} "
+            f"player_id={self.player_id} "
+            f"runs={self.runs_conceded} "
+            f"wickets={self.wickets}>"
         )

@@ -149,7 +149,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Core ORM relationships
+    # Core relationships
     # ---------------------------------------------------------------
 
     user = db.relationship(
@@ -195,7 +195,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Team membership relationships
+    # General team membership
     # ---------------------------------------------------------------
 
     team_memberships = db.relationship(
@@ -224,7 +224,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Award relationships
+    # Awards
     # ---------------------------------------------------------------
 
     match_awards = db.relationship(
@@ -242,7 +242,7 @@ class Player(BaseModel):
     )
 
     # ---------------------------------------------------------------
-    # Playing XI relationships
+    # Playing XI
     # ---------------------------------------------------------------
 
     playing_xi_selections = db.relationship(
@@ -259,12 +259,88 @@ class Player(BaseModel):
         lazy="selectin",
     )
 
+    # ---------------------------------------------------------------
+    # Over relationships
+    # ---------------------------------------------------------------
+
     bowled_overs = db.relationship(
         "Over",
         foreign_keys="Over.bowler_id",
         back_populates="bowler",
         lazy="selectin",
-)
+    )
+
+    # ---------------------------------------------------------------
+    # Batting scorecard relationships
+    # ---------------------------------------------------------------
+
+    batting_scorecard_entries = db.relationship(
+        "BattingInnings",
+        foreign_keys="BattingInnings.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    wickets_as_dismissing_bowler = db.relationship(
+        "BattingInnings",
+        foreign_keys="BattingInnings.dismissed_by_bowler_id",
+        back_populates="dismissed_by_bowler",
+        lazy="selectin",
+    )
+
+    dismissals_as_fielder = db.relationship(
+        "BattingInnings",
+        foreign_keys="BattingInnings.fielder_id",
+        back_populates="fielder",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Bowling and fielding scorecards
+    # ---------------------------------------------------------------
+
+    bowling_scorecard_entries = db.relationship(
+        "BowlingInnings",
+        foreign_keys="BowlingInnings.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    fielding_scorecard_entries = db.relationship(
+        "FieldingInnings",
+        foreign_keys="FieldingInnings.player_id",
+        back_populates="player",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Partnership relationships
+    # ---------------------------------------------------------------
+
+    partnerships_as_batter_one = db.relationship(
+        "Partnership",
+        foreign_keys="Partnership.batter_one_id",
+        back_populates="batter_one",
+        lazy="selectin",
+    )
+
+    partnerships_as_batter_two = db.relationship(
+        "Partnership",
+        foreign_keys="Partnership.batter_two_id",
+        back_populates="batter_two",
+        lazy="selectin",
+    )
+
+    # ---------------------------------------------------------------
+    # Fall-of-wicket relationships
+    # ---------------------------------------------------------------
+
+    fall_of_wicket_entries = db.relationship(
+        "FallOfWicket",
+        foreign_keys="FallOfWicket.dismissed_player_id",
+        back_populates="dismissed_player",
+        lazy="selectin",
+    )
 
     __table_args__ = (
         db.Index(

@@ -4,37 +4,32 @@ from app.models.core import BaseModel
 
 class FallOfWicket(BaseModel):
     """
-    Stores the score and delivery position at which a wicket fell.
+    Stores the fall of a wicket during an innings.
     """
 
     __tablename__ = "fall_of_wickets"
 
     innings_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "innings.id",
-        name="fk_fall_of_wickets_innings_id",
-        ondelete="CASCADE",
-    ),
-    nullable=False,
-    index=True,
-)
-
-    wicket_number = db.Column(
-        db.SmallInteger,
+        db.Integer,
+        db.ForeignKey(
+            "innings.id",
+            name="fk_fall_of_wickets_innings_id",
+            ondelete="CASCADE",
+        ),
         nullable=False,
+        index=True,
     )
 
     dismissed_player_id = db.Column(
-    db.Integer,
-    db.ForeignKey(
-        "players.id",
-        name="fk_fall_of_wickets_dismissed_player_id",
-        ondelete="RESTRICT",
-    ),
-    nullable=False,
-    index=True,
-)
+        db.Integer,
+        db.ForeignKey(
+            "players.id",
+            name="fk_fall_of_wickets_dismissed_player_id",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+        index=True,
+    )
 
     dismissal_type_id = db.Column(
         db.Integer,
@@ -47,29 +42,19 @@ class FallOfWicket(BaseModel):
         index=True,
     )
 
-    team_runs = db.Column(
-        db.Integer,
-        nullable=False,
-    )
-
-    legal_ball_number = db.Column(
-        db.Integer,
-        nullable=False,
-    )
-
-    over_number = db.Column(
-        db.Integer,
-        nullable=False,
-    )
-
-    ball_in_over = db.Column(
+    wicket_number = db.Column(
         db.SmallInteger,
         nullable=False,
     )
 
-    ball_event_sequence = db.Column(
+    runs_at_fall = db.Column(
         db.Integer,
-        nullable=True,
+        nullable=False,
+    )
+
+    legal_balls_at_fall = db.Column(
+        db.Integer,
+        nullable=False,
     )
 
     dismissal_text = db.Column(
@@ -77,52 +62,65 @@ class FallOfWicket(BaseModel):
         nullable=True,
     )
 
+    occurred_at = db.Column(
+        db.DateTime,
+        nullable=True,
+    )
+
+    # ---------------------------------------------------------------
+    # ORM relationships
+    # ---------------------------------------------------------------
+
     innings = db.relationship(
         "Innings",
         foreign_keys=[innings_id],
         back_populates="fall_of_wickets",
         lazy="selectin",
-)
+    )
+
+    dismissed_player = db.relationship(
+        "Player",
+        foreign_keys=[dismissed_player_id],
+        back_populates="fall_of_wicket_entries",
+        lazy="selectin",
+    )
+
+    dismissal_type = db.relationship(
+        "DismissalType",
+        foreign_keys=[dismissal_type_id],
+        back_populates="fall_of_wickets",
+        lazy="selectin",
+    )
 
     __table_args__ = (
         db.UniqueConstraint(
             "innings_id",
             "wicket_number",
-            name="uq_fall_of_wicket_innings_number",
+            name="uq_fall_of_wickets_innings_wicket_number",
+        ),
+        db.UniqueConstraint(
+            "innings_id",
+            "dismissed_player_id",
+            name="uq_fall_of_wickets_innings_player",
         ),
         db.CheckConstraint(
             "wicket_number > 0",
-            name="ck_fow_wicket_number_positive",
+            name="ck_fall_of_wickets_number_positive",
         ),
         db.CheckConstraint(
-            "team_runs >= 0",
-            name="ck_fow_team_runs_non_negative",
+            "runs_at_fall >= 0",
+            name="ck_fall_of_wickets_runs_non_negative",
         ),
         db.CheckConstraint(
-            "legal_ball_number >= 0",
-            name="ck_fow_legal_ball_non_negative",
-        ),
-        db.CheckConstraint(
-            "over_number >= 0",
-            name="ck_fow_over_number_non_negative",
-        ),
-        db.CheckConstraint(
-            "ball_in_over > 0",
-            name="ck_fow_ball_in_over_positive",
+            "legal_balls_at_fall >= 0",
+            name="ck_fall_of_wickets_balls_non_negative",
         ),
     )
-
-    @property
-    def score_display(self) -> str:
-        return f"{self.team_runs}-{self.wicket_number}"
-
-    @property
-    def over_display(self) -> str:
-        return f"{self.over_number}.{self.ball_in_over}"
 
     def __repr__(self) -> str:
         return (
             f"<FallOfWicket innings_id={self.innings_id} "
-            f"score={self.score_display} "
-            f"over={self.over_display}>"
+            f"wicket_number={self.wicket_number} "
+            f"player_id={self.dismissed_player_id} "
+            f"score={self.runs_at_fall}>"
         )
