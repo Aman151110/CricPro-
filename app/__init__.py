@@ -9,6 +9,8 @@ from app.extensions import (
     login_manager
 )
 
+from app.common import register_error_handlers
+
 
 def create_app():
 
@@ -46,5 +48,7 @@ def create_app():
         main
     )
 
+    # Global JSON error handlers
+    register_error_handlers(app)
 
     return app
