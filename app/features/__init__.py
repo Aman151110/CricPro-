@@ -4,6 +4,7 @@ from flask import Flask
 
 from .auth import auth_bp
 from .grounds import grounds_bp
+from .matches import matches_bp
 from .players import players_bp
 from .reference import reference_bp
 from .teams import teams_bp
@@ -28,6 +29,8 @@ def register_feature_blueprints(
     app.register_blueprint(grounds_bp)
 
     app.register_blueprint(tournaments_bp)
+
+    app.register_blueprint(matches_bp)
 
 
 __all__ = [
