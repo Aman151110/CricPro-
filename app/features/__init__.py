@@ -3,6 +3,7 @@ from __future__ import annotations
 from flask import Flask
 
 from .auth import auth_bp
+from .grounds import grounds_bp
 from .players import players_bp
 from .reference import reference_bp
 from .teams import teams_bp
@@ -29,6 +30,10 @@ def register_feature_blueprints(
 
     app.register_blueprint(
         teams_bp
+    )
+
+    app.register_blueprint(
+        grounds_bp
     )
 
 
